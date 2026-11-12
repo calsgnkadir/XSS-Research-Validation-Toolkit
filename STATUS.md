@@ -1,4 +1,36 @@
-# Güncel devam noktası — 3 Kasım 2026
+# Güncel devam noktası — 12 Kasım 2026
+
+## Son kabul — R4 HTTP benchmark gerekli aşama sınıflandırması
+
+- `e8db9a6` üzerinde temiz çalışma ağacı ve fetch sonrası 0/0 fark doğrulandı.
+  Önceki stdout düzeltmesi mevcut. İstenen örnekte eski parser artık
+  error/ok:false veriyor, subprocess yolu JSON raporunu okuyor.
+- Kalan iki boşluk bellekteki R1 raporlarıyla yeniden üretildi. İlgisiz callback
+  skip'i tüm HTTP koşusunu başarısız sayıyor. Sıfır read/canary-run içeren
+  stored-auto raporu completed olabiliyor.
+- Gerekli HTTP/probe/auth/scope ve seçilen mod aşamaları açıkça sınıflandırıldı.
+  İlgisiz bilinen olaylar tanısal sayaçlarda tutuluyor. Bilinmeyen olumsuz aşama
+  inconclusive veriyor. R1 modelleri, metadata, skip sayacı ve istenen mode
+  doğrulanıyor. Stored-auto eksik gözlem penceresi completed sayılmıyor.
+- İlk 69 vaka 29 failed / 40 passed verdi. Son dondurulmuş sentetik alt küme
+  başlangıç motorunda 47 failed / 35 passed, son motorda 82 passed verdi.
+  Aynı yedi gerçek fixture vakası her iki sentetik alt koşuda deselect edildi.
+- Beş dosyalık son birleşik kabul 260 passed, hata/skip 0. Gerçek üç mock strict
+  CLI koşusu selected/completed 3/3, TP/FP/FN 2/0/0, exit 0. Kod/test hashleri
+  koşu boyunca aynı kaldı. Mevcut proof adapter/kimlik regresyonları da geçti.
+- Üç native uzman motor, bağımsız regresyon ve aşama sözleşmesi üzerinde ayrı
+  dosyalarda çalıştı. Koordinatör kaynak/oracle incelemesi ve gerçek koşuları
+  tamamladı. Aktif uzman/arka plan işi yok.
+  [Güncel kayıt](audit/2026-11-12-http-bench-followup/README.md).
+- Kullanıcı 12 Kasım'da doğrulanmış işin commit ve push edilmesini istedi.
+  Teslim kod, regresyon ve kabul/ilerleme belgelerini birlikte kapsıyor.
+  Önceki kabulün 11 dosya hash'i teslim öncesi yeniden eşleştirildi.
+  Testler bu Git teslimi sırasında yeniden çalıştırılmadı.
+- Sınır olarak reflected raporda istek başına başarı sayacı bulunmuyor.
+  Stored-auto sayaçları denenen okumaları sayıyor ve gerekli olaylarla birlikte
+  değerlendiriliyor. Yeni üretici aşamaları politika incelemesi gerektiriyor.
+  Teslimin Git kimliği commit geçmişinden izlenir. Uzak CI sonucu bu yerel
+  kabul kaydında kontrol edilmedi.
 
 ## Son kabul — HTTP kapanışı, sabit sürüm ve JSX sunum paketi
 

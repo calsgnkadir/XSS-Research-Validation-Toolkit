@@ -1,0 +1,26 @@
+{
+  "base_commit": "e8db9a6",
+  "runner_sha256": "5f6077b66a0e7ad0d851222d04533597d3d208fe9467b8e5842ce17f6418077c",
+  "test_sha256": "f17ff6eba6cfc38c759195cfff7df5af64e7bdce1ee34594e7c786e4c74da89d",
+  "command": "py -3.10 -m pytest bench/test_http_completion.py -q -p no:cacheprovider --tb=short --junitxml=.dxa/http-bench-followup-20261112/baseline.xml",
+  "exit_code": 1,
+  "tests": 69,
+  "passed": 40,
+  "failures": 29,
+  "errors": 0,
+  "skipped": 0,
+  "scope": "Initial independent current-source follow-up regressions before engine edits, including two legacy-report denominator assertions",
+  "final_frozen_synthetic_subset": {
+    "test_sha256": "0315945baa7a05fb0b9bca7578803f024b86df94948656199d7c0f00a759f5b6",
+    "runner_sha256": "5f6077b66a0e7ad0d851222d04533597d3d208fe9467b8e5842ce17f6418077c",
+    "execution": "Load exact saved baseline module as run, restore repository resource paths, execute final tests with -k 'not test_real and not test_stored_auto_origin_root_seed'",
+    "tests": 82,
+    "passed": 35,
+    "failures": 47,
+    "errors": 0,
+    "skipped": 0,
+    "deselected": 7,
+    "exit_code": 1,
+    "final_same_subset": {"passed": 82, "failures": 0, "errors": 0, "skipped": 0, "deselected": 7, "exit_code": 0}
+  }
+}

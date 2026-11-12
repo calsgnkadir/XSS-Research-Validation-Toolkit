@@ -14,6 +14,7 @@ history line appended to bench/history.jsonl (never lost across runs).
 """
 from __future__ import annotations
 import argparse
+from dataclasses import fields
 import datetime as _dt
 import json
 import hashlib
@@ -265,7 +266,7 @@ def run_dxadyn(target: Dict[str, Any], base_url: str, budget: int) -> Dict[str, 
                 text=True, timeout=budget, check=False,
             )
             out = (proc.stdout or "") + (proc.stderr or "")
-            if proc.returncode not in (0, 1) or "Traceback (most recent call last)" in out:
+            if proc.returncode not in (0, 1):
                 return {"status": "error", "ok": False, "returncode": proc.returncode,
                         "wall": time.time() - started, "raw_tail": out[-400:]}
             try:
@@ -274,41 +275,99 @@ def run_dxadyn(target: Dict[str, Any], base_url: str, budget: int) -> Dict[str, 
                 return {"status": "invalid", "ok": False,
                         "reason": "missing or invalid HTTP report", "wall": time.time() - started}
             return _parse_dxadyn_report(document, time.time() - started,
-                                        stored=target["expect"]["stored"] > 0)
+                                        stored=target["expect"]["stored"] > 0,
+                                        expected_mode="stored-auto" if target["expect"]["stored"] > 0
+                                        else "reflected")
     except subprocess.TimeoutExpired:
         return {"status": "timeout", "ok": False, "wall": time.time() - started}
     except OSError as exc:
         return {"status": "error", "ok": False, "reason": str(exc)}
 
 
-def _parse_dxadyn_report(document, wall, *, stored):
-    """R1 observations are candidate counts; operational failures are unscored."""
+def _parse_dxadyn_report(document, wall, *, stored, expected_mode=None):
+    """Validate R1 observations and the HTTP stages used by this adapter.
+
+    Optional callback/browser/static diagnostics do not establish whether the
+    reflected or stored HTTP window finished. Unknown adverse stages cannot
+    establish completion until the adapter's stage policy recognizes them.
+    """
     invalid = {"status": "invalid", "ok": False, "wall": round(wall, 2),
                "reason": "invalid HTTP report contract"}
     if (not isinstance(document, dict) or type(document.get("schema_version")) is not int
             or document["schema_version"] != 1
             or document.get("mode") not in (("stored", "stored-auto") if stored else ("reflected",))
+            or (expected_mode is not None and document.get("mode") != expected_mode)
             or not isinstance(document.get("findings"), list)
             or not isinstance(document.get("events"), list)
+            or not isinstance(document.get("meta"), dict)
             or type(document.get("skipped_submits")) is not int
             or document["skipped_submits"] < 0):
         return invalid
-    findings, events = document["findings"], document["events"]
-    if any(not isinstance(row, dict) or row.get("kind") not in ("error", "skip", "info")
-           for row in events):
+    findings, events, meta = document["findings"], document["events"], document["meta"]
+    sys.path.insert(0, str(DXADYN.parent))
+    import dxa_evidence as evidence
+    finding_fields = {field.name for field in fields(evidence.Finding)}
+    try:
+        for row in findings:
+            if not isinstance(row, dict) or type(row.get("schema_version")) is not int:
+                return invalid
+            evidence.Finding(**{key: value for key, value in row.items() if key in finding_fields})
+        for row in events:
+            if (not isinstance(row, dict)
+                    or any(not isinstance(row.get(key), str) or not row[key].strip()
+                           for key in ("stage", "reason"))):
+                return invalid
+            evidence.ReportEvent(**row)
+    except (TypeError, ValueError, OverflowError):
         return invalid
-    if any(not isinstance(row, dict) or row.get("schema_version") != 1
-           or not isinstance(row.get("finding_id"), str) or not row["finding_id"]
-           or row.get("evidence_level") not in ("candidate", "reflection", "sink-observed", "resource-callback")
-           for row in findings):
+
+    # R1's historical counter name covers every skip event, not only submits.
+    if document["skipped_submits"] != sum(row["kind"] == "skip" for row in events):
         return invalid
-    if any(row["kind"] == "error" for row in events):
-        return {"status": "error", "ok": False, "wall": round(wall, 2),
-                "reason": "HTTP report contains operational errors"}
-    if document["skipped_submits"] or any(row["kind"] == "skip" for row in events):
-        return {"status": "skipped", "ok": False, "wall": round(wall, 2),
-                "reason": "HTTP report contains incomplete probes"}
-    return {"status": "completed", "ok": True, "wall": round(wall, 2),
+    session_check = meta.get("session_check", "not-requested")
+    if not isinstance(session_check, str) or session_check not in ("passed", "failed", "not-requested"):
+        return invalid
+
+    required_stages = {
+        "http", "scope", "csrf", "probe", "crawl", "submit", "read", "check",
+        "auth-flow", "flow", "login", "auth-check", document["mode"],
+    }
+    if stored:
+        required_stages.add("stored-auto")
+    incidental_stages = {
+        "callback", "browser", "browser-navigation", "browser-instrumentation",
+        "static-read", "static-discovery", "static-filter", "static-inline-html", "mutation",
+    }
+    adverse = [row for row in events if row["kind"] != "info"]
+    required = [row for row in adverse if row["stage"] in required_stages]
+    incidental = [row for row in adverse if row["stage"] in incidental_stages]
+    unknown = [row for row in adverse
+               if row["stage"] not in required_stages | incidental_stages]
+    details = {"wall": round(wall, 2), "ok": False,
+               "event_counts": {"required": len(required), "incidental": len(incidental),
+                                "unknown": len(unknown)}}
+    if session_check == "failed":
+        return dict(details, status="error", reason="recorded authentication check failed")
+    if any(re.search(r"\b(?:timeout(?:error)?|timed\s*out)\b", row["reason"], re.I)
+           for row in required):
+        return dict(details, status="timeout", reason="required HTTP stage timed out")
+    if any(row["kind"] == "error" for row in required):
+        return dict(details, status="error", reason="required HTTP stage failed")
+    if required:
+        return dict(details, status="skipped", reason="required HTTP observation was skipped")
+    if unknown:
+        return dict(details, status="inconclusive", reason="unrecognized adverse report stage")
+
+    if document["mode"] == "stored-auto":
+        counters = [meta.get(key) for key in ("checked_pages", "candidates", "canary_runs")]
+        if any(type(value) is not int or value < 0 for value in counters):
+            return invalid
+        checked_pages, candidates, canary_runs = counters
+        if checked_pages > candidates:
+            return invalid
+        if not canary_runs or checked_pages < max(candidates, canary_runs) or not checked_pages:
+            return dict(details, status="inconclusive", reason="stored HTTP observation window is incomplete")
+    return {**details, "status": "completed", "ok": True,
             "reflected": 0 if stored else len(findings),
             "stored": len(findings) if stored else 0, "dom": 0,
             "measurement": "candidate-counts-not-confirmed-xss"}
@@ -922,6 +981,11 @@ def render_md(report: Dict[str, Any]) -> str:
             ratio = f"{total.get('completed', 0)}/{selected}" if selected else "n/a"
             lines.append(f"- {name} completed/selected coverage ratio: {ratio}")
             lines.append(f"- {name} accuracy denominator: completed rows only; incomplete rows are excluded and fail strict acceptance; selected=0 is n/a, not a safe or true-negative result")
+        else:
+            selected = total.get("selected", 0)
+            ratio = f"{total.get('completed', 0)}/{selected}" if selected else "n/a"
+            lines.append(f"- For {name}, completed/selected coverage is {ratio}.")
+            lines.append(f"- For {name}, incomplete rows are excluded from candidate-count totals and fail strict acceptance.")
     lines.append("")
     lines.append("## Totals")
     lines.append("")

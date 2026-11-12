@@ -1,5 +1,17 @@
 # Değişiklik kaydı
 
+## Unreleased — 2026-11-12 HTTP benchmark required stages
+
+- Classify completion using explicit required HTTP/auth/scope stages while
+  preserving incidental diagnostics. Unknown adverse stages give inconclusive.
+- Validate R1 findings/events, metadata, mode and report-wide skip consistency.
+  Require performed stored-auto observation windows and retain completed empty
+  controls. Required timeout events retain timeout status.
+- Expose completed/selected coverage in legacy reports. Independent mixed-run
+  regressions verify score exclusion and strict exit. Five-file local acceptance
+  passed 260 tests, with no errors/skips, and strict mock coverage was 3/3.
+  [Evidence](audit/2026-11-12-http-bench-followup/README.md).
+
 ## Unreleased — 2026-11-03 HTTP benchmark completion
 
 - Gate dxadyn benchmark completion on a fresh structured report. Transport

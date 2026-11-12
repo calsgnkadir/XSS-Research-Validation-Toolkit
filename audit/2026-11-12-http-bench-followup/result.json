@@ -1,0 +1,54 @@
+{
+  "date": "2026-11-12",
+  "base_commit": "e8db9a6",
+  "roadmap": "R4",
+  "environment": {
+    "os": "Windows",
+    "python": "3.10.11"
+  },
+  "source_sha256": {
+    "bench/test_http_completion.py": "0315945baa7a05fb0b9bca7578803f024b86df94948656199d7c0f00a759f5b6",
+    "bench/test_bench.py": "68a94e6e7a791f4def79c8564ca57208cb27e512a9b8bce41f221e6ea5f7df1b",
+    "bench/test_runner_isolation.py": "2ab3c26490e6ea0556b7dfaf7e79372378b90c67efa0f3a9b56b1ae3a78250cf",
+    "bench/test_proof_adapter.py": "b9ffa4be52a67d950cd14fd1e7d96254ea5ccf866c201785dfae26d2ab42dbd1",
+    "bench/test_proof_identity_matrix.py": "cd0c62e364fc8ec8bb34eea82a2bd3aa83ee10b5419fcd43daf471da32aa8194",
+    "bench/run.py": "c137953a06fb46685b1c3e14ba17cc6485e71cedecceb0f33a084dabe643d876",
+    "bench/mock_target.py": "b90c6b29cbf203978c87a046e219aae9908bc79558a01f7c06b8bc8a112b420b",
+    "bench/targets.json": "721a946f33420ec0561d397248e965979ffb7949e5633fa152c897f367fc4867",
+    "tools/dom-xss-analyzer/dxadyn.py": "36bf8ad8780771893efd50e0c595b1560a7b01629d4693cc1a1de08ca8bfb199",
+    "tools/dom-xss-analyzer/dxa_evidence.py": "426f1d89852a2dff32e797a3832e43242d33b5df25abc37fd1d074625b5d8561",
+    "audit\\2026-11-12-http-bench-followup\\run_validation.py": "0da31cd530ae1093586babb4e6b346fe26f863918d57b487f0b655e854c850f9"
+  },
+  "files": [
+    "bench/test_http_completion.py",
+    "bench/test_bench.py",
+    "bench/test_runner_isolation.py",
+    "bench/test_proof_adapter.py",
+    "bench/test_proof_identity_matrix.py"
+  ],
+  "pytest_exit": 0,
+  "tests": {
+    "tests": 260,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 260
+  },
+  "strict_mock_exit": 0,
+  "strict_mock_totals": {
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "wall": 2.69,
+    "selected": 3,
+    "completed": 3,
+    "skipped": 0,
+    "error": 0,
+    "timeout": 0,
+    "invalid": 0,
+    "inconclusive": 0
+  },
+  "accepted": true,
+  "scope": "Synthetic reports, subprocess doubles and disposable loopback fixtures",
+  "git_action": "No commit or push"
+}

@@ -1,4 +1,33 @@
-# Doğrulama kaydı — 2026-11-03
+# Doğrulama kaydı — 2026-11-12
+
+## R4 required HTTP stages — 12 November follow-up
+
+Base `e8db9a6`, clean tree and fetched upstream 0/0. The original stdout
+completion bug was already fixed in this revision. Fresh in-memory reports
+reproduced incidental skip rejection and completed credit for an empty
+stored-auto observation window.
+
+The initial 69 independent regressions gave 29 failed / 40 passed. After
+additional controls, the final file's 82 synthetic cases against the exact
+saved baseline runner gave 47 failed / 35 passed, 7 deselected. The same
+synthetic cases on the final source gave 82 passed, 7 deselected. These
+baseline commands overlap and are not summed.
+
+Windows / Python 3.10.11 final five-file acceptance gave **260 passed**, zero
+failure/error/skip. It includes HTTP completion, benchmark, isolation and
+existing proof-adapter/identity-matrix tests. Strict CLI with exactly three
+mock targets completed 3/3, TP/FP/FN 2/0/0, exit 0. All selected runtime,
+fixture and test hashes remained unchanged during acceptance.
+[Result and hashes](audit/2026-11-12-http-bench-followup/result.json).
+
+Repeat with `py -3.10 audit/2026-11-12-http-bench-followup/run_validation.py`.
+Only synthetic reports and loopback fixtures were exercised. Reflected reports
+provide no per-request success counts, and stored-auto counters describe
+attempted reads. Required-stage events remain part of completion checks.
+The local acceptance preceded Git delivery authorization. The user's later
+12 November commit/push request was followed by verification of all eleven
+recorded file hashes. Tests were not rerun for that Git-only delivery.
+[Root cause, commands and limitations](audit/2026-11-12-http-bench-followup/README.md).
 
 ## Pinned local acceptance — ccdf661
 

@@ -1,5 +1,13 @@
 # Ana proje roadmap'i — XSS botu ve staj araştırması
 
+**12 Kasım R4 HTTP takip kabulü:** önceki stdout düzeltmesi güncel kodda
+doğrulandı. Gerekli HTTP/auth/scope aşamalarıyla ilgisiz tanılama olaylarının
+ayrımı düzeltildi. R1 rapor/model/metadata ve skip sayacı doğrulaması eklendi,
+stored-auto eksik okuma penceresi skorsuz kaldı. Beş dosyalı birleşik kabul
+260 passed, hata/skip 0; strict üç mock koşusu completed 3/3, TP/FP/FN 2/0/0.
+[Güncel kabul ve sınırlar](audit/2026-11-12-http-bench-followup/README.md).
+12 Kasım kullanıcı talimatıyla doğrulanmış takip işi Git teslimi için onaylandı.
+
 **3 Kasım R4 / R6 / P04 takip:** HTTP benchmark tamamlanması yapılandırılmış
 R1 hata/atlama raporuna bağlandı; bağlantı hatası artık FN/completed değil.
 Stored mock'un geçersiz kök keşif seed'i düzeltildi; gerçek 404 kontrolü korundu.
