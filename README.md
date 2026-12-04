@@ -150,6 +150,15 @@ exploits, successful executions, WAF bypasses, or findings. The HTTP and static
 core use the Python standard library; tests use pytest, and browser observation
 uses Playwright with a supported browser.
 
+## Tests
+
+The repository has about 2,180 pytest tests: 1,321 in `tools/dom-xss-analyzer`
+and 859 in `bench/` and `cases/`. On Linux with Python 3.12 and no browser
+installed, the tool suite reports 1,259 passed and 62 skipped; the skipped tests
+need a real browser and run in the separate Playwright CI jobs. CI also builds
+the wheel, verifies the installed commands, runs the browser proof suite with
+zero allowed skips, and audits declared dependencies with `pip-audit`.
+
 ## Install from this checkout
 
 Python 3.10 or later is required. From the repository root, create an environment

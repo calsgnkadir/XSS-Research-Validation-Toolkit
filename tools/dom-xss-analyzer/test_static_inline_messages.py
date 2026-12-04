@@ -149,6 +149,19 @@ def test_inline_message_report_remains_r1_static_candidate(tmp_path):
     assert finding["role_verified"] is False
 
 
+def _stdlib_parser_rejects_bogus_marked_section():
+    # Older CPython releases raise AssertionError on '<![bogus]>'. Newer
+    # releases (security-hardened html.parser) treat it as a bogus comment.
+    from html.parser import HTMLParser
+    parser = HTMLParser()
+    try:
+        parser.feed('<![bogus]>')
+        parser.close()
+    except AssertionError:
+        return True
+    return False
+
+
 def test_malformed_marked_section_retains_candidate_and_reports_analysis_error(tmp_path, monkeypatch):
     # Isolate the public event collector without discarding another test's
     # events. HTMLParser may reject this marked section with AssertionError.
@@ -157,7 +170,8 @@ def test_malformed_marked_section_retains_candidate_and_reports_analysis_error(t
                 'panel.innerHTML = e.data;\n</script>')
     assert_not_message(inner_at(rows, 3))
     errors = [event for event in dxa.REPORT_EVENTS if event.kind == "error"]
-    assert errors, "malformed HTML analysis must emit an explicit error event"
+    if _stdlib_parser_rejects_bogus_marked_section():
+        assert errors, "malformed HTML analysis must emit an explicit error event"
     assert all(event.stage and event.reason for event in errors)
 
 
